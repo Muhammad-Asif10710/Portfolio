@@ -2688,3 +2688,24 @@ body { font-size: 16px; line-height: 1.75; }
 .left-sidebar > img.me { margin-bottom: 20px; }
 .left-sidebar .address { margin-bottom: 14px; }
 .left-sidebar .social-profile { margin-bottom: 24px; }
+
+/* ===== FW-1200 3D model chooser + viewer ===== */
+.fw3d-overlay{position:fixed;inset:0;z-index:10000;background:rgba(8,10,14,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.fw3d-overlay.active{display:flex}
+.fw3d-modal{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:16px;width:min(1200px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.fw3d-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border-color)}
+.fw3d-head h2{flex:1;margin:0;font-size:1.15rem;color:var(--text-primary);font-weight:600}
+.fw3d-close,.fw3d-back{background:var(--accent-primary);color:#fff;border:0;border-radius:8px;min-width:44px;min-height:44px;padding:0 14px;font-size:1rem;cursor:pointer}
+.fw3d-close{font-size:1.5rem;line-height:1}
+.fw3d-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:20px}
+.fw3d-choices[hidden],.fw3d-frame[hidden]{display:none}
+.fw3d-choices button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--bg-elevated);color:var(--text-primary);border:2px solid var(--border-color);border-radius:12px;padding:20px;cursor:pointer;transition:border-color .2s,transform .2s}
+.fw3d-choices button:hover,.fw3d-choices button:focus-visible{border-color:var(--accent-primary);transform:translateY(-3px);outline:none}
+.fw3d-choices span{font-size:2rem}
+.fw3d-choices b{font-size:1.05rem}
+.fw3d-choices small{color:var(--text-secondary);font-size:.9rem;line-height:1.45}
+.fw3d-frame{display:flex;flex-direction:column;flex:1;min-height:0}
+.fw3d-frame iframe{width:100%;height:min(78vh,820px);border:0;background:#0d1416}
+.fw3d-frame a{align-self:flex-end;margin:10px 18px 14px;color:var(--accent-primary);font-weight:600;text-decoration:none}
+@media (max-width:767px){.fw3d-choices{grid-template-columns:minmax(0,1fr)}.fw3d-frame iframe{height:72vh}}
+@media (prefers-reduced-motion:reduce){.fw3d-choices button{transition:none}}
