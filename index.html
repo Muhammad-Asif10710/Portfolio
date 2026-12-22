@@ -267,6 +267,18 @@
                                     </div>
                                 </div>
 
+
+                                <div class="col-md-6 col-12 scroll-animation" data-animation="fade_from_right">
+                                    <div class="project-card">
+                                        <div class="project-icon">✈️</div>
+                                        <h3 class="project-title">FW-1200 Fixed-Wing Drone</h3>
+                                        <p class="project-tech">1.2 m foam-board trainer flown by a custom ESP32 + MPU-6050 flight controller: three servos, torque-rod ailerons, a rudder-linked steerable nose wheel and a 2212 brushless motor.</p>
+                                        <p class="project-tech">Interactive 3D models: pull the airframe apart, check every lever length and deflection angle, and see how the hinges work.</p>
+                                        <button id="fw3d-btn" class="project-link" type="button">
+                                            <span class="link-icon">🧊</span> View 3D models <span class="external-icon">↗</span>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="col-md-6 col-12 scroll-animation" data-animation="fade_from_left">
                                     <div class="project-card">
                                         <div class="project-icon">🧠</div>
@@ -425,6 +437,26 @@
         </div>
     </div>
 
+
+    <!-- FW-1200 3D model chooser + viewer -->
+    <div class="fw3d-overlay" id="fw3d-modal" aria-hidden="true">
+        <div class="fw3d-modal" role="dialog" aria-modal="true" aria-labelledby="fw3d-title">
+            <div class="fw3d-head">
+                <button class="fw3d-back" id="fw3d-back" type="button" hidden>&larr; Models</button>
+                <h2 id="fw3d-title">Which 3D model do you want to see?</h2>
+                <button class="fw3d-close" id="fw3d-close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="fw3d-choices" id="fw3d-choices">
+                <button type="button" data-view="air"><span>✈️</span><b>Full airframe</b><small>Pull it apart, open the hatch, move the sticks, trace every wire and pushrod.</small></button>
+                <button type="button" data-view="surf"><span>📐</span><b>Control surfaces: lengths and angles</b><small>Wings, ailerons, torque rods, elevator and rudder with every size and throw.</small></button>
+                <button type="button" data-view="hinge"><span>🔩</span><b>Hinge close-up</b><small>How a flap is joined to the wing and driven by its servo.</small></button>
+            </div>
+            <div class="fw3d-frame" id="fw3d-frame" hidden>
+                <iframe id="fw3d-iframe" title="FW-1200 3D model" loading="lazy"></iframe>
+                <a id="fw3d-open" href="projects/fw1200/index.html" target="_blank" rel="noopener">Open full screen ↗</a>
+            </div>
+        </div>
+    </div>
     <!-- Aegis Vision Details Modal -->
     <div class="aegis-modal-overlay" id="aegis-modal">
         <div class="aegis-modal">
