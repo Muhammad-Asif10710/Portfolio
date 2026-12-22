@@ -31,6 +31,38 @@ $(function(){
             $(".global-color").removeClass("active");
         });
 
+
+        // FW-1200 3D models: choose a model, then show it in the modal
+        var fwTitles = {air: 'Full airframe', surf: 'Control surfaces: lengths and angles', hinge: 'Hinge close-up'};
+        function fwChooser() {
+            $('#fw3d-frame').attr('hidden', true);
+            $('#fw3d-iframe').attr('src', 'about:blank');
+            $('#fw3d-choices').removeAttr('hidden');
+            $('#fw3d-back').attr('hidden', true);
+            $('#fw3d-title').text('Which 3D model do you want to see?');
+        }
+        function fwClose() {
+            $('#fw3d-modal').removeClass('active').attr('aria-hidden', 'true');
+            fwChooser();
+        }
+        $(document).on('click', '#fw3d-btn', function() {
+            fwChooser();
+            $('#fw3d-modal').addClass('active').attr('aria-hidden', 'false');
+        });
+        $(document).on('click', '#fw3d-choices button', function() {
+            var v = $(this).data('view'), url = 'projects/fw1200/index.html#' + v;
+            $('#fw3d-choices').attr('hidden', true);
+            $('#fw3d-frame').removeAttr('hidden');
+            $('#fw3d-iframe').attr('src', url);
+            $('#fw3d-open').attr('href', url);
+            $('#fw3d-back').removeAttr('hidden');
+            $('#fw3d-title').text(fwTitles[v]);
+        });
+        $(document).on('click', '#fw3d-back', fwChooser);
+        $(document).on('click', '#fw3d-close', fwClose);
+        $(document).on('click', '#fw3d-modal', function(e) { if (e.target === this) fwClose(); });
+        $(document).on('keydown', function(e) { if (e.key === 'Escape' && $('#fw3d-modal').hasClass('active')) fwClose(); });
+
         // Aegis Vision Modal Toggle
         $(document).on('click', '#aegis-details-btn', function() {
             $('#aegis-modal').addClass('active');
