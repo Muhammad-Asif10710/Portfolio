@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FW-1200 3D airframe</title>
+<meta name="description" content="Interactive 3D model of the FW-1200 foam-board fixed-wing drone: full airframe, control-surface dimensions and hinge close-up.">
+<meta name="claude:search" content="Interactive 3D model of a 1.2 m foam-board fixed-wing RC plane with its nose hatch open, showing where the motor, ESC, battery, ESP32 board, receiver and servos sit. Drag to rotate, scroll to zoom, pull it apart into an exploded view or drag single parts out, move aileron, elevator and rudder stick sliders to watch each servo push its pushrod and deflect its surface, see each servo's ground, 5 V and signal wire run to the ESP32 pins, the thick battery, motor and BEC power lines, a single centre aileron servo with torque rods, a rudder servo that also steers the nose wheel, tricycle landing gear, see a second 3D view of the ailerons, torque rods, elevator and rudder with their lengths and deflection angles, and toggle the hatch, a cutaway side wall, see-through wing, labels, propeller sweep, centre of gravity marker and control surfaces. A dark viewport with the plane in white foam and blue control surfaces, beside a column of key dimensions. Also called a 3D airframe viewer or RC plane model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--teal:light-dark(#0b5d63,#5fb7bd);--rule:light-dark(#d9dde0,#26343a);--mut:light-dark(#5a6168,#9aa8ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>{const set=()=>{const h=(location.hash||'#air').slice(1);const v=['air','surf','hinge'].includes(h)?h:'all';
+document.documentElement.dataset.v=v;document.querySelectorAll('.tabs a').forEach(a=>a.id==='t-'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};
+addEventListener('hashchange',set);addEventListener('DOMContentLoaded',set);set();}</script>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+h1{font:400 38px/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:var(--mut)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(68vh,620px);min-height:360px;border-radius:6px;overflow:hidden;background:#101a1e}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#9aa8ae}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+.sticks{margin-top:6px;border-top:1px solid var(--rule);padding-top:4px}.sticks label{width:9em}
+.ex{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:600;font-size:15px}
+.ex input{flex:1;accent-color:#0b5d63;min-height:44px}
+.ex output{width:3.5em;text-align:right;color:var(--mut)}
+.tip{font-size:14px;color:var(--mut);margin:4px 0 0}
+.how{margin:0;padding-left:1.2em;font-size:15px}.how li{margin-bottom:6px}
+#mech{position:relative;height:min(70vh,560px);min-height:360px;border-radius:6px;overflow:hidden;background:#101a1e;margin-top:8px}#mech canvas{display:block;width:100%;height:100%;touch-action:none}
+.dims{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}.dims th,.dims td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}.dims th{color:var(--mut);font-weight:600}.dims td:first-child{font-weight:600}
+#detail{position:relative;height:340px;border-radius:6px;overflow:hidden;background:#101a1e;margin-top:8px}#detail canvas{display:block;width:100%;height:100%;touch-action:none}
+.dh{font:600 17px Inter,sans-serif;margin:22px 0 0}.dsteps{margin-top:10px}
+.tabs{max-width:1240px;margin:0 auto;padding:4px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
+.tabs a{font:600 14px Inter,sans-serif;padding:10px 14px;border:1px solid var(--rule);border-radius:6px;color:var(--ink);text-decoration:none}
+.tabs a[aria-current=page]{background:var(--teal);border-color:var(--teal);color:#fff}
+html[data-v=air] .pane:not(#p-air),html[data-v=surf] .pane:not(#p-surf),html[data-v=hinge] .pane:not(#p-hinge){display:none}
+html[data-v=surf] aside,html[data-v=hinge] aside{display:none}
+html[data-v=surf] main,html[data-v=hinge] main{grid-template-columns:minmax(0,1fr)}
+html[data-v=surf] #p-surf .dh:first-child,html[data-v=hinge] #p-hinge .dh:first-child{margin-top:4px}
+aside h2{font:600 17px Inter,sans-serif;margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:1px solid var(--rule)}
+dt,dd{padding:8px 0;border-bottom:1px solid var(--rule);margin:0}
+dt{color:var(--mut);padding-right:14px}
+dd{font-weight:600;text-align:right}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:10px;color:var(--mut)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+<header>
+<h1>FW-1200 airframe in 3D</h1>
+<p>Move the stick sliders to see each servo arm, pushrod and surface move together. Hatch open to show where the ESC, battery, ESP32, receiver and servos go. Use Pull apart for an exploded view, or drag any part out on its own. Drag to rotate, scroll or pinch to zoom, right-drag to pan.</p>
+</header>
+<nav class="tabs" aria-label="3D models">
+<a href="#air" id="t-air">Full airframe</a><a href="#surf" id="t-surf">Control surfaces: lengths and angles</a><a href="#hinge" id="t-hinge">Hinge close-up</a><a href="#all" id="t-all">All</a>
+</nav>
+<main>
+<section>
+<div class="pane" id="p-air">
+<div id="view"><div id="load">Loading 3D view…</div></div>
+<div class="bar">
+<button id="bHatch" aria-pressed="true">Hatch open</button>
+<button id="bCut" aria-pressed="true">Cutaway side</button>
+<button id="bWing" aria-pressed="true">See-through wing</button>
+<button id="bLab" aria-pressed="true">Labels</button>
+<button id="bWire" aria-pressed="true">Wires</button>
+<button id="bPow" aria-pressed="true">Power lines</button>
+<button id="bProp" aria-pressed="false">Propeller sweep</button>
+<button id="bCg" aria-pressed="true">CG marker</button>
+<button id="bCtl" aria-pressed="false">Deflect surfaces</button>
+<button id="bSpin" aria-pressed="false">Auto-rotate</button>
+<button id="bReset">Reset view</button>
+<button id="bMove" aria-pressed="true">Drag moves parts</button>
+<button id="bAsm">Reassemble</button>
+</div>
+<div class="sticks">
+<div class="ex"><label for="sA">Aileron (right +)</label><input id="sA" type="range" min="-100" max="100" value="0"><output id="oA">0</output></div>
+<div class="ex"><label for="sE">Elevator (back +)</label><input id="sE" type="range" min="-100" max="100" value="0"><output id="oE">0</output></div>
+<div class="ex"><label for="sR">Rudder (right +)</label><input id="sR" type="range" min="-100" max="100" value="0"><output id="oR">0</output></div>
+</div>
+<div class="ex"><label for="ex">Pull apart</label><input id="ex" type="range" min="0" max="100" value="0"><output id="exo">0%</output></div>
+<p class="tip" id="tip">Drag a part to pull it out on its own. Drag empty space to rotate, or turn off Drag moves parts.</p>
+<div class="key"><span><i style="background:#eeeee8"></i>Foam board</span><span><i style="background:#3c6ec8"></i>Control surfaces</span><span><i style="background:#c83c32"></i>Motor</span><span><i style="background:#e08a1e"></i>ESC</span><span><i style="background:#28965a"></i>Battery</span><span><i style="background:#2a9fb5"></i>ESP32</span><span><i style="background:#333338"></i>Servos / receiver</span><span><i style="background:#ff8a3d"></i>Aileron links</span><span><i style="background:#f2d000"></i>Elevator link</span><span><i style="background:#46d1ff"></i>Rudder + nose-wheel links</span><span><i style="background:#f2b705"></i>CG, 55 mm behind LE</span><span><i style="background:#6b3a1e"></i>GND</span><span><i style="background:#d62828"></i>+5 V</span><span><i style="background:#f28c28"></i>Signal</span><span><i style="background:#d62828;height:6px;vertical-align:2px"></i>Power (thick)</span></div>
+</div>
+<div class="pane" id="p-surf">
+<h2 class="dh">Control surfaces: lengths and angles</h2>
+<div id="mech"></div>
+<div class="bar"><button id="mSweep" aria-pressed="true">Sweep full throws</button><button id="mReset">Reset view</button></div>
+<div class="scroll"><table class="dims">
+<thead><tr><th>Part</th><th>Span / height</th><th>Front edge</th><th>Back edge</th><th>Root chord</th><th>Tip chord</th><th>Throw / angle</th></tr></thead>
+<tbody>
+<tr><td>Wing</td><td>1200</td><td>1200</td><td>1200</td><td>200</td><td>200</td><td>3° dihedral per side</td></tr>
+<tr><td>Aileron (×2)</td><td>350</td><td>350</td><td>350</td><td>50</td><td>50</td><td>±10 mm = ±11°, opposite</td></tr>
+<tr><td>Horizontal stab (incl. elevator)</td><td>450</td><td>450</td><td>450</td><td>130</td><td>130</td><td>Fixed part 85 deep</td></tr>
+<tr><td>Elevator</td><td>450</td><td>450</td><td>450</td><td>45</td><td>45</td><td>±8 mm = ±10°</td></tr>
+<tr><td>Fin (incl. rudder)</td><td>180 tall</td><td>211 (swept)</td><td>180</td><td>180</td><td>70</td><td>Fixed part 130 → 20 deep</td></tr>
+<tr><td>Rudder</td><td>180 tall</td><td>180</td><td>180</td><td>50</td><td>50</td><td>±15 mm = ±17°</td></tr>
+<tr><td>Fuselage</td><td>690 long</td><td colspan="2">Front 80 W × 80 H · back 80 W × 45 H</td><td colspan="2">Taper starts 340 from nose</td><td>—</td></tr>
+<tr><td>Torque rods (×2)</td><td>230</td><td colspan="4">Ø1.8 mm steel, 12 mm crank at 90°</td><td>Twist with aileron</td></tr>
+<tr><td>Aileron servo arm / pushrods</td><td colspan="5">Arm 2 × 18 mm, pushrods 2 × 40 mm</td><td>Centre of wing</td></tr>
+<tr><td>Elevator pushrod</td><td id="mE">≈ 346</td><td colspan="4">Horn 16, servo arm 12</td><td>—</td></tr>
+<tr><td>Rudder pushrod</td><td id="mR">≈ 341</td><td colspan="4">Horn 14, servo arm 12</td><td>—</td></tr>
+<tr><td>Nose-wheel pushrod</td><td id="mN">≈ 279</td><td colspan="4">Steering arm 12</td><td>±15°</td></tr>
+</tbody></table></div>
+<p class="note">All sizes in mm. Front edge = leading edge, back edge = trailing edge, root chord = width at the fuselage, tip chord = width at the outer end.</p>
+</div>
+<div class="pane" id="p-hinge">
+<h2 class="dh">Hinge close-up: how a flap is joined and moved</h2>
+<div id="detail"></div>
+<ol class="how dsteps">
+<li><b>Hinge:</b> the aileron is the same sheet of foam as the wing. The hinge line is cut two-thirds through from the underside, leaving the top paper and a thin skin of foam uncut.</li>
+<li><b>Bevel:</b> both edges of that cut are trimmed to 45°, making a V-groove underneath so the aileron can swing down without jamming.</li>
+<li><b>Tape:</b> a strip of packing tape over the top of the hinge line stops the paper tearing after many flights.</li>
+<li><b>Drive:</b> a steel torque rod lies in the hinge line and is glued into the aileron. At its inner end it bends down into a crank. The centre servo's arm pushes the crank through a short pushrod, the rod twists, and the aileron pivots on the hinge. The other wing's rod is driven from the other end of the same arm, so its aileron moves the opposite way.</li>
+</ol>
+<p class="tip">Move the Aileron slider above, or turn on Deflect surfaces, to watch it work. Drag to rotate this view too.</p>
+</div>
+</section>
+<aside>
+<h2>Key dimensions</h2>
+<dl>
+<dt>Wingspan × chord</dt><dd>1200 × 200 mm</dd>
+<dt>Dihedral</dt><dd>3° per side</dd>
+<dt>Fuselage</dt><dd>690 × 80 × 80→45 mm</dd>
+<dt>Horizontal tail</dt><dd>450 × 130 mm</dd>
+<dt>Fin</dt><dd>180 base, 180 tall</dd>
+<dt>Ailerons</dt><dd>350 × 50 mm each</dd>
+<dt>CG</dt><dd>195 mm from nose</dd>
+<dt>Weight</dt><dd>~800 g</dd>
+<dt>Prop</dt><dd>10 × 4.5 in</dd>
+</dl>
+<h2 style="margin-top:18px">Which servo moves what</h2>
+<dl>
+<dt>Aileron servo (GPIO25)</dt><dd>Both ailerons, opposite ways</dd>
+<dt>Elevator servo (GPIO27)</dt><dd>Elevator</dd>
+<dt>Rudder servo (GPIO14)</dt><dd>Rudder + nose wheel</dd>
+</dl>
+<p class="note">The aileron servo sits flat at the wing centre with a double arm. Each arm end pushes a short pushrod to a crank on a steel torque rod that runs along the hinge line into its aileron, so one aileron goes up while the other goes down. The rudder servo has a second arm with a long pushrod to the nose-wheel steering arm, so the wheel turns with the rudder.</p>
+<dl style="display:none">
+</dl>
+<h2 style="margin-top:18px">Wiring to the ESP32</h2>
+<p class="how" style="padding:0">Each servo has 3 wires: brown = ground, red = +5 V, orange = signal. Use an ESP32 expansion board with 3-pin G-V-S headers: plug each servo into the header for its pin, and feed the board's V rail from the ESC's BEC (5 V). Join every ground together.</p>
+<dl>
+<dt>Aileron servo</dt><dd>GPIO25</dd>
+<dt>Elevator servo</dt><dd>GPIO27</dd>
+<dt>Rudder + nose-wheel servo</dt><dd>GPIO14</dd>
+<dt>ESC signal</dt><dd>GPIO13</dd>
+<dt>Battery → ESC</dt><dd>Main power, XT60</dd>
+<dt>ESC BEC 5 V + GND</dt><dd>ESP32 expansion board power input</dd>
+<dt>Receiver i-BUS</dt><dd>GPIO16</dd>
+<dt>MPU6050 SDA / SCL</dt><dd>GPIO21 / GPIO22, 3V3</dd>
+</dl>
+<p class="note">The aileron servo lead is short because the servo sits at the wing centre. Give it one 15 cm extension so the wing can be unplugged.</p>
+<h2 style="margin-top:18px">How a surface moves</h2>
+<ol class="how">
+<li>The ESP32 sends a 1000–2000 µs pulse and the servo turns its arm up to about ±45°.</li>
+<li>The arm pushes or pulls a 1 mm steel pushrod (Z-bend at the servo, clevis or L-bend at the horn).</li>
+<li>The pushrod moves the 3D-printed control horn glued to the surface.</li>
+<li>The surface pivots on its hinge: foam cut two-thirds through on the hinge line, with tape over it.</li>
+<li>Right stick right: right aileron up, left aileron down, so the plane rolls right. Stick back: elevator up. Left stick right: rudder right.</li>
+</ol>
+<h2 style="margin-top:18px">Where things go (from the nose)</h2>
+<dl>
+<dt>Motor</dt><dd>On firewall, 0 mm</dd>
+<dt>ESC</dt><dd>Floor, 15–70 mm</dd>
+<dt>Battery</dt><dd>Floor, ~100–200 mm (slide for CG)</dd>
+<dt>ESP32 + MPU6050</dt><dd>Tray, ~200–265 mm, level, arrow forward</dd>
+<dt>Receiver</dt><dd>Side wall, ~280–320 mm</dd>
+<dt>Elevator, rudder servos</dt><dd>~305–325 mm, side by side</dd>
+<dt>Aileron servo</dt><dd>Wing centre, 110 mm back from LE</dd>
+<dt>Nose wheel</dt><dd>30 mm, steerable</dd>
+<dt>Main wheels</dt><dd>235 mm, 224 mm track</dd>
+</dl>
+<p class="note">The landing gear lifts the fuselage 110 mm, so the 10-inch prop clears the ground by about 23 mm.</p>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const view=document.getElementById('view');
+if(!window.THREE){document.getElementById('load').textContent='3D library did not load.';}
+else{
+document.getElementById('load').remove();
+const L=690,HF=80,HT=45,XT=340,h=x=>x<=XT?HF:HF-(HF-HT)*(x-XT)/(L-XT);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101a1e);
+const cam=new THREE.PerspectiveCamera(40,1,1,10000);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x334048,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(-400,600,500);scene.add(sun);
+const grid=new THREE.GridHelper(2000,40,0x2c3c42,0x1d2a2f);grid.position.y=-1;scene.add(grid);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.05});
+const foam=M(0xeeeee8),blue=M(0x3c6ec8),red=M(0xc83c32),dark=M(0x333338),green=M(0x28965a);
+// three.js axes: x = along fuselage (nose at 0, tail at 690), y = up, z = span
+const plane=new THREE.Group();scene.add(plane);
+const box=(sx,sy,sz,x,y,z,m,parent=plane)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);parent.add(b);return b};
+// every part is a group at the origin, so it can be exploded or dragged
+const parts=[];const part=(name,dx,dy,dz)=>{const g=new THREE.Group();g.name=name;plane.add(g);
+ parts.push({g,dir:new THREE.Vector3(dx,dy,dz),drag:new THREE.Vector3()});return g;};
+const fx=[];const lab=(txt,par,x,y,z,tx=x,ty2=35,tz=z)=>{const c=document.createElement('canvas');c.width=1280;c.height=96;const g=c.getContext('2d');
+ g.font='600 40px Inter, sans-serif';const w=Math.min(1276,g.measureText(txt).width+44);
+ g.fillStyle='rgba(13,20,22,.85)';g.beginPath();g.roundRect?g.roundRect(2,2,w,92,14):g.rect(2,2,w,92);g.fill();
+ g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,22,50);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+ s.center.set(w/2560,0.5);s.scale.set(373,28,1);s.position.set(x,y,z);s.renderOrder=9;par.add(s);fx.push(s);
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,y-14,z),new THREE.Vector3(tx,ty2,tz)]),new THREE.LineBasicMaterial({color:0xffffff}));par.add(ln);fx.push(ln);};
+// fuselage: hollow foam-board box (two sides, floor, rear top, removable hatch)
+const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(L,0);sh.lineTo(L,HT);sh.lineTo(XT,HF);sh.lineTo(0,HF);sh.closePath();
+const walls=[-37.5,37.5].map((z,i)=>{const pg=part(i?'Left side':'Right side',0,0,i?1.6:-1.6);const g=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false});g.translate(0,0,z-2.5);const m=new THREE.Mesh(g,foam);pg.add(m);return m;});
+const floorP=part('Floor and formers',0,-0.4,0);
+box(L,5,70,L/2,2.5,0,foam,floorP);
+const formerM=foam.clone();formerM.transparent=true;formerM.opacity=0.25;formerM.depthWrite=false;   // see-through so pushrods and wires behind them show
+[[140,70],[340,70],[520,h(520)-10]].forEach(([x,hh])=>box(5,hh,70,x,hh/2+5,0,formerM,floorP));
+const topP=part('Rear top',0,1.3,0);
+const rt=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(L-XT,HF-HT),5,70),formerM);   // see-through so the tail pushrods inside show
+rt.position.set((XT+L)/2,(HF+HT)/2-2.5,0);rt.rotation.z=-Math.atan2(HF-HT,L-XT);topP.add(rt);
+const hatchP=part('Hatch',0,2.6,0);
+const hatchG=new THREE.Group();hatchG.position.set(XT,HF,0);hatchP.add(hatchG);
+box(XT,5,70,-XT/2,-2.5,0,foam,hatchG);
+// linkage: servo arm -> pushrod -> control horn -> hinged surface
+const links=[];const CH={ailL:0xff8a3d,ailR:0xff5fa2,ele:0xf2d000,rud:0x46d1ff};
+const mk=(par,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);par.add(o);return o;};
+const servo=(par,x,y,z,axis,col,armDir)=>{ // returns pivot group; arm points along armDir
+ box(23,22,12,x,y,z,dark,par);const pv=new THREE.Group();pv.position.set(x-6,y+armDir[1]*11,z+armDir[2]*6);pv.userData.axis=axis;par.add(pv);
+ const cm=new THREE.MeshStandardMaterial({color:col});const ln=12;
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),cm);arm.scale.set(armDir[0]?ln/3:1,armDir[1]?ln/3:1,armDir[2]?ln/3:1);
+ arm.position.set(armDir[0]*ln/2,armDir[1]*ln/2,armDir[2]*ln/2);pv.add(arm);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(3,3,3,16),cm);if(axis==='z')hub.rotation.x=Math.PI/2;pv.add(hub);
+ pv.userData.tip=mk(pv,armDir[0]*ln,armDir[1]*ln,armDir[2]*ln);return pv;};
+const horn=(par,x,y,z,col,h)=>{const cm=new THREE.MeshStandardMaterial({color:col});const b=new THREE.Mesh(new THREE.BoxGeometry(14,Math.abs(h),2),cm);
+ b.position.set(x,y+h/2,z);par.add(b);return mk(par,x,y+h,z);};
+const link=(cont,a,b,col)=>{ // pushrod drawn as a solid 2.4 mm rod in the channel colour
+ const l=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,1,8),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,roughness:0.4}));cont.add(l);links.push({cont,a,b,l});};
+const YUP=new THREE.Vector3(0,1,0);
+// internals
+const orange=M(0xe08a1e),purple=M(0x7a4fc0),black=M(0x1c1c20),cyan=M(0x2a9fb5);
+let q=part('ESC',-0.4,1.7,0);const escP=q;box(55,12,28,40,11,0,orange,q);lab('ESC (30 A)',q,40,140,-110,40,17,0);
+q=part('Battery',0,2.1,0);const battP=q;box(105,25,35,150,17.5,0,green,q);lab('Battery 3S 2200',q,150,140,110,150,30,0);
+q=part('ESP32',0,2.6,0);box(60,6,30,232,8,-14,cyan,q);box(22,4,18,232,13,22,purple,q);lab('ESP32 + MPU6050',q,232,140,-110,232,12,-10);const espP=q;
+q=part('Receiver',0,2.1,-0.6);const rxP=q;box(40,10,25,295,10,-20,black,q);lab('Receiver',q,300,140,110,295,15,-20);
+q=part('Tail servos',0.3,1.8,0);
+const eleSv=servo(q,315,16,-17,'z',CH.ele,[0,1,0]);const rudSv=servo(q,315,16,17,'y',CH.rud,[0,0,1]);
+lab('Elevator servo, GPIO27',q,330,175,-200,315,30,-17);lab('Rudder servo, GPIO14',q,330,140,190,315,30,17);
+// wings with dihedral, pivot at root top of fuselage
+const ail=[];let ailSv=null;const ailTips={};
+const wfoam=foam.clone();wfoam.transparent=true;wfoam.opacity=0.3;wfoam.depthWrite=false;
+[1,-1].forEach(s=>{const wp=part(s>0?'Left wing':'Right wing',0,1.4,s*2.4);
+ const g=new THREE.Group();g.position.set(0,80,0);g.rotation.x=-s*3*Math.PI/180;wp.add(g);
+ const col=CH.ailL;
+ if(s>0){ // ONE servo at the wing centre, lying flat, double arm across the span
+  box(23,12,22,245,-8,0,dark,g);
+  ailSv=new THREE.Group();ailSv.position.set(250,-15,0);g.add(ailSv);
+  const am=new THREE.MeshStandardMaterial({color:col});
+  const ar=new THREE.Mesh(new THREE.BoxGeometry(3,3,40),am);ailSv.add(ar);
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,4,16),am);ailSv.add(hb);
+  ailTips[1]=mk(ailSv,0,0,18);ailTips[-1]=mk(ailSv,0,0,-18);
+  lab('Aileron servo (drives both ailerons), GPIO25',g,250,-90,120,250,-18,0);}
+ box(150,5,600,140+75,2.5,s*300,wfoam,g);
+ box(50,5,250,315,2.5,s*125,wfoam,g);
+ box(95,5,600,140+47.5,7.5,s*300,wfoam,g);
+ const hp=new THREE.Group();hp.position.set(290,0,s*425);g.add(hp);box(50,5,350,25,2.5,0,blue,hp);
+ // torque rod: steel wire along the hinge line from the wing centre into the aileron, cranked at the inner end
+ const trM=new THREE.MeshStandardMaterial({color:0xc0c4c8,metalness:0.6,roughness:0.3});
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,230,8),trM);tr.rotation.x=Math.PI/2;tr.position.set(0,-1,s*(135-425));hp.add(tr);
+ const ck=new THREE.Mesh(new THREE.BoxGeometry(2,12,2),new THREE.MeshStandardMaterial({color:col}));ck.position.set(0,-7,s*(20-425));hp.add(ck);
+ const ckTip=mk(hp,0,-13,s*(20-425));ail.push([hp,s,ckTip]);
+ if(s<0)lab('Torque rods: twist both ailerons',g,300,-70,-160,290,-2,s*150);
+ lab((s>0?'Left':'Right')+' aileron',g,330,40,s*470,315,5,s*470);});
+// tail
+const ty=h(600);
+const stabP=part('Stabilizer',2.4,0.6,0);
+box(85,5,450,560+42.5,ty+2.5,0,foam,stabP);
+const eh=new THREE.Group();eh.position.set(645,ty+2.5,0);stabP.add(eh);box(45,5,450,22.5,0,0,blue,eh);
+const eHorn=horn(eh,8,-2.5,-50,CH.ele,-16);lab('Elevator',stabP,680,ty+60,-260,668,ty+5,-200);
+const finP=part('Fin',2.2,2.0,0);
+const fs=new THREE.Shape();fs.moveTo(510,0);fs.lineTo(640,0);fs.lineTo(640,180);fs.lineTo(620,180);fs.closePath();
+const fin=new THREE.ExtrudeGeometry(fs,{depth:5,bevelEnabled:false});fin.translate(0,ty+5,-2.5);finP.add(new THREE.Mesh(fin,foam));
+const rh=new THREE.Group();rh.position.set(640,ty+5,0);finP.add(rh);box(50,180,5,25,90,0,blue,rh);
+const rHorn=mk(rh,8,14,10);{const b=new THREE.Mesh(new THREE.BoxGeometry(14,2,10),new THREE.MeshStandardMaterial({color:CH.rud}));b.position.set(8,14,5);rh.add(b);}
+lab('Rudder',finP,700,ty+230,60,665,ty+150,2);
+// aileron pushrods from the centre servo to each torque-rod crank
+const ailRods=new THREE.Group();plane.add(ailRods);ail.forEach(([hp,s2,ck])=>link(ailRods,ailTips[s2],ck,CH.ailL));
+// pushrods to elevator and rudder
+const prMat=new THREE.LineBasicMaterial({color:0xf2b705});const rods=new THREE.Group();plane.add(rods);
+link(rods,eleSv.userData.tip,eHorn,CH.ele);link(rods,rudSv.userData.tip,rHorn,CH.rud);
+// second arm on the rudder servo -> nose-wheel steering
+{const am=new THREE.Mesh(new THREE.BoxGeometry(3,3,12),new THREE.MeshStandardMaterial({color:CH.rud}));am.position.set(0,0,-6);rudSv.add(am);}
+const rudTip2=mk(rudSv,0,0,-12);
+// tricycle landing gear: steerable nose wheel + fixed main wheels
+const gearM=new THREE.MeshStandardMaterial({color:0xb8bcc0,metalness:0.6,roughness:0.35}),tyre=M(0x1c1c20),hubM=M(0xd0d0d0);
+const wheel=(par,x,y,z)=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(25,25,10,32),tyre);w.rotation.x=Math.PI/2;w.position.set(x,y,z);par.add(w);
+ const hb=new THREE.Mesh(new THREE.CylinderGeometry(8,8,11,16),hubM);hb.rotation.x=Math.PI/2;hb.position.set(x,y,z);par.add(hb);};
+const ngP=part('Nose gear',-1.2,-0.6,0);
+const steer=new THREE.Group();steer.position.set(30,0,0);ngP.add(steer);
+{const st=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,100,10),gearM);st.position.set(0,-35,0);steer.add(st);
+ const fk=new THREE.Mesh(new THREE.BoxGeometry(4,4,18),gearM);fk.position.set(0,-85,0);steer.add(fk);
+ wheel(steer,0,-85,0);
+ const sa=new THREE.Mesh(new THREE.BoxGeometry(3,3,14),new THREE.MeshStandardMaterial({color:CH.rud}));sa.position.set(0,10,7);steer.add(sa);}
+const steerTip=mk(steer,0,10,12);
+link(rods,rudTip2,steerTip,CH.rud);
+lab('Nose wheel, steered by the rudder servo',ngP,-60,-150,-150,30,-80,0);
+const mgP=part('Main gear',0.3,-0.6,0);
+[1,-1].forEach(z=>{const a=new THREE.Vector3(235,0,z*25),b=new THREE.Vector3(235,-85,z*105),d=b.clone().sub(a);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,d.length(),10),gearM);leg.position.copy(a).add(b).multiplyScalar(0.5);
+ leg.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mgP.add(leg);wheel(mgP,235,-85,z*112);});
+lab('Main gear (2 mm steel wire)',mgP,300,-150,190,235,-85,112);
+// wiring: 3-wire servo leads (brown GND, red 5 V, orange signal) to the ESP32 header
+const wireG=new THREE.Group();plane.add(wireG);const wires=[];
+const WC=[0x6b3a1e,0xd62828,0xf28c28];
+const pin=(x,txt)=>mk(espP,x,11,-29);
+const P={25:pin(212),27:pin(224),14:pin(230),13:pin(238),16:pin(250),pw:pin(204)};
+const wire=(pts,col3=WC)=>{col3.forEach((c,i)=>{const g=new THREE.BufferGeometry().setFromPoints(Array.from({length:32},()=>new THREE.Vector3()));
+ const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:c}));wireG.add(l);wires.push({pts,l,off:(i-1)*1.6});});};
+wire([mk(ailSv.parent,240,-4,8),mk(ailSv.parent,236,10,6),P[25]]);
+wire([mk(eleSv.parent,322,22,-17),mk(eleSv.parent,290,30,-25),P[27]]);
+wire([mk(rudSv.parent,322,22,17),mk(rudSv.parent,285,30,0),P[14]]);
+wire([mk(escP,68,12,-8),mk(escP,150,40,-25),P[13]],[0xf28c28]);          // ESC signal only
+
+wire([mk(rxP,275,10,-20),mk(rxP,262,20,-27),P[16]],[0x6b3a1e,0xd62828,0xffffff]);  // receiver i-BUS
+lab('Servo, ESC, receiver leads plug into the ESP32 pins',espP,232,200,-230,232,14,-29);
+const crv=new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3()]),wv=new THREE.Vector3();
+const updWires=()=>{wires.forEach(w=>{crv.points=w.pts.map(o=>wireG.worldToLocal(o.getWorldPosition(new THREE.Vector3())));
+ const pa=w.l.geometry.attributes.position;for(let i=0;i<32;i++){crv.getPoint(i/31,wv);pa.setXYZ(i,wv.x,wv.y+w.off,wv.z+w.off*0.5);}pa.needsUpdate=true;});};
+// nose
+const noseP=part('Motor and firewall',-2.6,0,0);
+box(4,70,70,-2,40,0,dark,noseP);
+const mot=new THREE.Mesh(new THREE.CylinderGeometry(14,14,30,32),red);mot.rotation.z=Math.PI/2;mot.position.set(-19,40,0);noseP.add(mot);
+const blade=new THREE.Group();blade.position.set(-37,40,0);noseP.add(blade);blade.userData.noPick=true;
+box(2,254,18,0,0,0,dark,blade);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(127,127,1,64),new THREE.MeshBasicMaterial({color:0x9aa8ae,transparent:true,opacity:0.22,side:THREE.DoubleSide}));
+disc.rotation.z=Math.PI/2;disc.position.set(-38,40,0);noseP.add(disc);disc.userData.noPick=true;
+// power lines (thick): battery -> ESC, ESC -> motor, ESC BEC 5 V -> ESP32 expansion board
+const powG=new THREE.Group();plane.add(powG);const cables=[];
+const cable=(pts,col,r)=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:col,roughness:0.5}));powG.add(m);cables.push({pts,m,r});};
+cable([mk(battP,97,22,-7),mk(battP,85,24,-9),mk(escP,68,13,-5)],0xd62828,2.4);
+cable([mk(battP,97,22,7),mk(battP,85,24,9),mk(escP,68,13,5)],0x151515,2.4);
+[[-8,0xd62828],[0,0x151515],[8,0xf2c200]].forEach(([z,c])=>cable([mk(escP,12,12,z),mk(escP,5,25,z),mk(noseP,-6,36,z*0.6)],c,1.4));
+cable([mk(escP,66,10,9),mk(escP,140,34,24),mk(espP,204,11,-29)],0xd62828,1.1);   // BEC +5 V
+cable([mk(escP,66,9,12),mk(escP,140,30,27),mk(espP,206,11,-29)],0x6b3a1e,1.1);   // BEC GND
+lab('Battery → ESC: main power (XT60)',battP,95,95,-140,92,22,0);
+lab('ESC → motor: 3 phase wires',escP,-40,110,150,5,25,0);
+lab('ESC BEC 5 V → ESP32 board power',escP,150,90,170,140,34,24);
+const updCables=()=>{cables.forEach(c=>{const v=c.pts.map(o=>powG.worldToLocal(o.getWorldPosition(new THREE.Vector3())));
+ c.m.geometry.dispose();c.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),20,c.r,8,false);});};
+// CG marker
+const cg=new THREE.Group();plane.add(cg);
+const cgm=new THREE.MeshBasicMaterial({color:0xf2b705});
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,170,12),cgm);pole.position.set(195,55,0);cg.add(pole);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(8,24,16),cgm);ball.position.set(195,140,0);cg.add(ball);
+// centre model
+plane.position.set(-330,111,0);   // sits on its wheels; prop tips clear the ground by ~23 mm
+const home=()=>{const R=780,vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect),d=R/Math.sin(Math.min(vf,hf));
+ const dir=new THREE.Vector3(-0.6,0.62,0.6).normalize();cam.position.copy(dir.multiplyScalar(d)).add(new THREE.Vector3(0,90,0));ctl.target.set(0,90,0);ctl.update();};home();
+const size=()=>{const w=view.clientWidth,hh=view.clientHeight;ren.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();};
+let homed=false;const ro=new ResizeObserver(()=>{size();if(!homed&&view.clientWidth>0){home();homed=true;}});ro.observe(view);size();
+const tog=(id,fn)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on);});};
+tog('bProp',on=>disc.visible=on);disc.visible=false;
+const setHatch=on=>hatchG.rotation.z=on?-1.05:0;setHatch(true);tog('bHatch',setHatch);
+tog('bWing',on=>{wfoam.transparent=on;wfoam.opacity=on?0.3:1;wfoam.depthWrite=!on;wfoam.needsUpdate=true;});
+walls[1].visible=false;tog('bCut',on=>walls[1].visible=!on);
+tog('bWire',on=>wireG.visible=on);tog('bPow',on=>powG.visible=on);
+tog('bLab',on=>fx.forEach(o=>o.visible=on));
+tog('bCg',on=>cg.visible=on);
+let defl=false;tog('bCtl',on=>defl=on);
+const st={A:0,E:0,R:0};['A','E','R'].forEach(k=>{const i=document.getElementById('s'+k),o=document.getElementById('o'+k);i.addEventListener('input',()=>{st[k]=i.value/100;o.textContent=i.value;});});
+const v1=new THREE.Vector3(),v2=new THREE.Vector3(),bb=new THREE.Box3();let fr=0;
+tog('bSpin',on=>ctl.autoRotate=on);
+document.getElementById('bReset').addEventListener('click',home);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const exIn=document.getElementById('ex'),exO=document.getElementById('exo'),tip=document.getElementById('tip');
+let ex=0;exIn.addEventListener('input',()=>{ex=exIn.value/100;exO.textContent=exIn.value+'%';});
+const EXP=110;
+document.getElementById('bAsm').addEventListener('click',()=>{parts.forEach(p=>p.drag.set(0,0,0));exIn.value=0;ex=0;exO.textContent='0%';});
+// drag individual parts
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),dragPl=new THREE.Plane(),hitP=new THREE.Vector3(),prev=new THREE.Vector3();
+let cur=null,moveOn=true;tog('bMove',on=>moveOn=on);
+const toNdc=e=>{const r=ren.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);};
+const pick=()=>{const hits=ray.intersectObjects(parts.map(p=>p.g),true).filter(h=>h.object.isMesh&&!h.object.userData.noPick);
+ for(const h of hits){let o=h.object;while(o&&!parts.find(p=>p.g===o))o=o.parent;if(o)return{p:parts.find(p=>p.g===o),pt:h.point};}return null;};
+ren.domElement.addEventListener('pointerdown',e=>{if(!moveOn)return;toNdc(e);const k=pick();if(!k)return;cur=k.p;ctl.enabled=false;
+ dragPl.setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()).negate(),k.pt);prev.copy(k.pt);
+ ren.domElement.setPointerCapture(e.pointerId);tip.textContent='Moving: '+cur.g.name;});
+ren.domElement.addEventListener('pointermove',e=>{toNdc(e);
+ if(!cur){ren.domElement.style.cursor=moveOn&&pick()?'grab':'';return;}
+ if(ray.ray.intersectPlane(dragPl,hitP)){cur.drag.add(hitP.clone().sub(prev));prev.copy(hitP);}ren.domElement.style.cursor='grabbing';});
+const endDrag=()=>{if(cur){cur=null;ctl.enabled=true;}};
+ren.domElement.addEventListener('pointerup',endDrag);ren.domElement.addEventListener('pointercancel',endDrag);
+let t=0;
+const loop=()=>{requestAnimationFrame(loop);t+=0.016;
+ const a=defl?Math.sin(t*1.5)*0.35:0;
+ const aA=defl?a:st.A*0.35,aE=defl?Math.sin(t*1.5+1)*0.3:st.E*0.3,aR=defl?Math.sin(t*1.2)*0.4:st.R*0.4;
+ ail.forEach(([g,s])=>{g.rotation.z=-s*aA;});ailSv.rotation.y=-aA*0.67;steer.rotation.y=-aR*0.9;
+ eh.rotation.z=aE;eleSv.rotation.z=-aE*1.3;rh.rotation.y=aR;rudSv.rotation.y=aR*0.9;
+ parts.forEach(p=>{p.g.position.copy(p.dir).multiplyScalar(ex*EXP).add(p.drag);
+  // keep every part above the ground
+  p.g.updateMatrixWorld(true);bb.makeEmpty();p.g.traverse(o=>{if(o.isMesh&&!o.userData.noPick&&!o.parent.userData.noPick)bb.expandByObject(o);});
+  if(!bb.isEmpty()&&bb.min.y<0){p.g.position.y-=bb.min.y;if(cur===p)p.drag.y-=bb.min.y;}});
+ plane.updateMatrixWorld(true);
+ if(wireG.visible)updWires();
+ if(powG.visible)updCables();
+ links.forEach(k=>{k.cont.worldToLocal(k.a.getWorldPosition(v1));k.cont.worldToLocal(k.b.getWorldPosition(v2));
+  k.l.position.copy(v1).add(v2).multiplyScalar(0.5);v2.sub(v1);k.l.scale.set(1,Math.max(v2.length(),0.01),1);k.l.quaternion.setFromUnitVectors(YUP,v2.normalize());});
+ if(!still)blade.rotation.x+=0.25;
+ // pushrods, wires and power lines always stay attached to their parts
+ ctl.update();ren.render(scene,cam);};
+loop();
+// ---------- hinge close-up ----------
+const dv=document.getElementById('detail');
+const ds=new THREE.Scene();ds.background=new THREE.Color(0x101a1e);
+const dc=new THREE.PerspectiveCamera(35,1,1,5000);const dr=new THREE.WebGLRenderer({antialias:true});dr.setPixelRatio(Math.min(devicePixelRatio,2));dv.appendChild(dr.domElement);
+const dctl=new THREE.OrbitControls(dc,dr.domElement);dctl.enableDamping=true;
+ds.add(new THREE.HemisphereLight(0xffffff,0x334048,0.9));const ds2=new THREE.DirectionalLight(0xffffff,0.8);ds2.position.set(-200,300,250);ds.add(ds2);
+const ext=(pts,depth,m,par)=>{const sh=new THREE.Shape();sh.moveTo(...pts[0]);pts.slice(1).forEach(q=>sh.lineTo(...q));sh.closePath();
+ const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false});g.translate(0,0,-depth/2);const mm=new THREE.Mesh(g,m);par.add(mm);return mm;};
+const D=new THREE.Group();D.scale.setScalar(1);ds.add(D);
+const W=90;  // slice of wing span shown (mm)
+const foamD=M(0xeeeee8),paper=new THREE.MeshStandardMaterial({color:0xfafaf5,roughness:0.6});
+ext([[60,0],[147,0],[150,4.2],[150,5],[60,5]],W,foamD,D);                 // wing bottom panel (rear part), bevelled rear edge
+ext([[60,5],[95,5],[95,10],[60,10]],W,foamD,D);                            // step layer
+const dAil=new THREE.Group();dAil.position.set(150,5,0);D.add(dAil);      // pivot = top paper on the hinge line
+ext([[0,0],[0,-0.8],[3,-5],[50,-5],[50,0]],W,M(0x3c6ec8),dAil);           // aileron, bevelled front edge
+const tapeM=new THREE.MeshStandardMaterial({color:0xe9d68a,transparent:true,opacity:0.75,roughness:0.3});
+const t1=new THREE.Mesh(new THREE.BoxGeometry(15,0.6,W),tapeM);t1.position.set(142.5,5.3,0);D.add(t1);
+const t2=new THREE.Mesh(new THREE.BoxGeometry(15,0.6,W),tapeM);t2.position.set(7.5,0.3,0);dAil.add(t2);
+// torque rod in the hinge line, crank at the aileron's inner end, pushrod from the centre servo arm
+const dark2=M(0x333338),pink=new THREE.MeshStandardMaterial({color:0xff8a3d}),steel=new THREE.MeshStandardMaterial({color:0xc0c4c8,metalness:0.6,roughness:0.3});
+const ZC=-W/2-50;
+const trd=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,W+60,8),steel);trd.rotation.x=Math.PI/2;trd.position.set(1,-2,-30);dAil.add(trd);
+ext([[95,0],[150,0],[150,5],[95,5]],50,foamD,D).position.z=ZC+20;          // inner trailing-edge panel the rod passes through
+const crk=new THREE.Mesh(new THREE.BoxGeometry(2,14,2),pink);crk.position.set(1,-9,ZC);dAil.add(crk);
+const hornTip=new THREE.Object3D();hornTip.position.set(1,-16,ZC);dAil.add(hornTip);
+const sb=new THREE.Mesh(new THREE.BoxGeometry(22,12,23),dark2);sb.position.set(92,-9,ZC+18);D.add(sb);
+const dArm=new THREE.Group();dArm.position.set(97,-17,ZC+18);D.add(dArm);
+const arm2=new THREE.Mesh(new THREE.BoxGeometry(3,3,40),pink);dArm.add(arm2);
+const hub2=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,4,16),pink);dArm.add(hub2);
+const armTip=new THREE.Object3D();armTip.position.set(0,0,-18);dArm.add(armTip);
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,1,8),steel);D.add(rod);
+// labels
+const dlab=(txt,x,y,z,tx,ty2,tz,par=D)=>{const c=document.createElement('canvas');c.width=1280;c.height=96;const g=c.getContext('2d');
+ g.font='600 40px Inter, sans-serif';const w=Math.min(1276,g.measureText(txt).width+44);
+ g.fillStyle='rgba(13,20,22,.85)';g.beginPath();g.roundRect?g.roundRect(2,2,w,92,14):g.rect(2,2,w,92);g.fill();
+ g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,22,50);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.center.set(w/2560,0.5);sp.scale.set(133,10,1);sp.position.set(x,y,z);sp.renderOrder=9;par.add(sp);
+ par.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,y-4,z),new THREE.Vector3(tx,ty2,tz)]),new THREE.LineBasicMaterial({color:0xffffff})));};
+dlab('Hinge line: top paper + tape',150,36,-30,150,5.6,-20);
+dlab('V-groove bevel underneath',150,-34,-40,150,1,-30);
+dlab('Aileron (same foam sheet)',190,28,30,185,0,30);
+dlab('Torque-rod crank',175,-52,ZC,151,-14,ZC);
+dlab('Torque rod in the hinge line, glued into the aileron',175,-30,20,151,3,0);
+dlab('Pushrod, 1 mm steel',100,-70,ZC-10,125,-16,ZC);
+dlab('Centre aileron servo arm',45,-48,ZC+30,97,-17,ZC+5);
+dlab('Wing',70,26,-30,75,10,-30);
+const dhome=()=>{dc.position.set(20,40,260);dctl.target.set(120,-15,-35);dctl.update();};dhome();
+const dsize=()=>{const w=dv.clientWidth,hh=dv.clientHeight;dr.setSize(w,hh,false);dc.aspect=w/hh;dc.updateProjectionMatrix();};
+const dro=new ResizeObserver(dsize);dro.observe(dv);dsize();
+const p1=new THREE.Vector3(),p2=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+const dloop=()=>{requestAnimationFrame(dloop);
+ const a=defl?Math.sin(t*1.5)*0.35:st.A*0.35;          // same as the right aileron in the main view
+ dAil.rotation.z=a;dArm.rotation.y=-a*0.78;
+ D.updateMatrixWorld(true);D.worldToLocal(armTip.getWorldPosition(p1));D.worldToLocal(hornTip.getWorldPosition(p2));
+ const d=p2.clone().sub(p1);rod.position.copy(p1).add(p2).multiplyScalar(0.5);rod.scale.set(1,d.length(),1);rod.quaternion.setFromUnitVectors(up,d.normalize());
+ dctl.update();dr.render(ds,dc);};
+dloop();
+// ---------- control surfaces: lengths and angles ----------
+{
+const mv=document.getElementById('mech');
+const ms=new THREE.Scene();ms.background=new THREE.Color(0x101a1e);
+const mc=new THREE.PerspectiveCamera(38,1,1,20000);const mr=new THREE.WebGLRenderer({antialias:true});mr.setPixelRatio(Math.min(devicePixelRatio,2));mv.appendChild(mr.domElement);
+const mctl=new THREE.OrbitControls(mc,mr.domElement);mctl.enableDamping=true;
+ms.add(new THREE.HemisphereLight(0xffffff,0x334048,0.95));const ml=new THREE.DirectionalLight(0xffffff,0.7);ml.position.set(-300,600,400);ms.add(ml);
+const G=new THREE.Group();ms.add(G);           // x = aft from wing leading edge, y = up from wing, z = span (left wing +z)
+const Mm=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8});
+const fm=Mm(0xeeeee8);fm.transparent=true;fm.opacity=0.45;fm.depthWrite=false;const bl=Mm(0x3c6ec8),dk=Mm(0x333338),st=new THREE.MeshStandardMaterial({color:0xc0c4c8,metalness:0.6,roughness:0.3});
+const C={ail:0xff8a3d,ele:0xf2d000,rud:0x46d1ff};
+const bx=(sx,sy,sz,x,y,z,m,p=G)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);p.add(b);return b;};
+const pt=(p,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);p.add(o);return o;};
+const rods=[];const rod=(a,b,col,r=1.4)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,8),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.3}));G.add(m);rods.push({a,b,m});};
+const lbl=(txt,p,x,y,z,col='#fff',size=24)=>{const c=document.createElement('canvas');c.width=2048;c.height=96;const g=c.getContext('2d');
+ g.font='600 44px Inter, sans-serif';const w=Math.min(2044,g.measureText(txt).width+40);
+ g.fillStyle='rgba(13,20,22,.86)';g.beginPath();g.roundRect?g.roundRect(2,2,w,92,16):g.rect(2,2,w,92);g.fill();
+ g.fillStyle=col;g.textBaseline='middle';g.fillText(txt,20,50);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.center.set(w/4096,0.5);s.scale.set(size*21.33,size,1);s.position.set(x,y,z);s.renderOrder=9;p.add(s);return s;};
+const dimM=new THREE.LineBasicMaterial({color:0x9fd8dc});
+const dim=(p,a,b,txt,off,col='#9fd8dc')=>{ // dimension line with end ticks and a label
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),O=new THREE.Vector3(...off);
+ const pts=[A.clone().add(O.clone().multiplyScalar(0.3)),A.clone().add(O),B.clone().add(O),B.clone().add(O.clone().multiplyScalar(0.3))];
+ p.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),dimM));
+ const m=A.clone().add(B).multiplyScalar(0.5).add(O.clone().multiplyScalar(1.6));lbl(txt,p,m.x,m.y,m.z,col);};
+const wedge=(p,x,y,z,r,deg,col,rot)=>{const g=new THREE.CircleGeometry(r,24,-deg*Math.PI/180,2*deg*Math.PI/180);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false}));m.position.set(x,y,z);if(rot)m.rotation.set(...rot);p.add(m);return m;};
+// ghost fuselage outline for reference (nose at x=-140, bottom at y=-80)
+{const L=690,HF=80,HT=45,XT=340;const prof=[[0,0],[L,0],[L,HT],[XT,HF],[0,HF]];
+ const seg=[];[-40,40].forEach(z=>prof.forEach((q,i)=>{const r=prof[(i+1)%prof.length];seg.push(q[0]-140,q[1]-80,z,r[0]-140,r[1]-80,z);}));
+ prof.forEach(q=>seg.push(q[0]-140,q[1]-80,-40,q[0]-140,q[1]-80,40));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));G.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x3d5a63})));}
+// ---- wings, ailerons, torque rods, centre servo
+const AIL=Math.atan(10/50),ELE=Math.atan(8/45),RUD=Math.atan(15/50);   // throws at the trailing edge -> angles
+const ailH=[];let armA=null;const armTip={};
+[1,-1].forEach(s=>{const w=new THREE.Group();w.rotation.x=-s*3*Math.PI/180;G.add(w);
+ bx(150,5,600,75,2.5,s*300,fm,w);bx(50,5,250,175,2.5,s*125,fm,w);bx(95,5,600,47.5,7.5,s*300,fm,w);
+ const h=new THREE.Group();h.position.set(150,0,s*425);w.add(h);bx(50,5,350,25,2.5,0,bl,h);
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,230,8),st);tr.rotation.x=Math.PI/2;tr.position.set(0,-1,s*(135-425));h.add(tr);
+ bx(2,12,2,0,-7,s*(20-425),new THREE.MeshStandardMaterial({color:C.ail}),h);
+ const ck=pt(h,0,-13,s*(20-425));ailH.push([h,s,ck]);
+ wedge(h,0,2.5,s*175,50,AIL*180/Math.PI,C.ail);
+ if(s>0){bx(23,12,22,105,-8,0,dk,w);armA=new THREE.Group();armA.position.set(110,-15,0);w.add(armA);
+  bx(3,3,40,0,0,0,new THREE.MeshStandardMaterial({color:C.ail}),armA);armTip[1]=pt(armA,0,0,18);armTip[-1]=pt(armA,0,0,-18);}
+ if(s<0){lbl('Aileron 350 × 50 mm · ±10 mm = ±11°',w,215,40,-470,'#ffb37a');
+  lbl('Torque rod 230 mm, Ø1.8 steel · 12 mm crank at 90°',w,180,-55,-170,'#ffb37a');}});
+ailH.forEach(([h,s,ck])=>rod(armTip[s],ck,C.ail));
+lbl('Aileron servo arm 2 × 18 mm → pushrods 2 × 40 mm',G,40,-70,60,'#ffb37a');
+dim(G,[0,12,-600],[0,12,600],'Wingspan 1200 mm',[-60,0,0]);
+dim(G,[0,12,612],[200,12,612],'Chord 200 mm',[0,0,40]);
+lbl('Dihedral 3° per side: each tip 31 mm higher',G,100,85,560);
+lbl('Wing: front edge 1200 · back edge 1200 · root and tip chord 200 (rectangular)',G,100,60,-640);
+lbl('Stab: front edge 450 · back edge 450 · root and tip chord 130',G,470,-60,300,'#ffe14d');
+lbl('Fin: root chord 180 · tip chord 70 · front edge 211 (swept) · back edge 180',G,420,250,-60,'#8fe3ff');
+dim(G,[-140,-80,-40],[-140,-80,40],'Fuselage front 80 W × 80 H',[-40,0,0]);
+dim(G,[550,-80,-40],[550,-80,40],'Fuselage back 80 W × 45 H',[40,0,0]);
+dim(G,[-140,-80,60],[550,-80,60],'Fuselage length 690',[0,0,40]);
+// ---- tail: stab + elevator, fin + rudder
+const TY=-23.5;  // top of the rear fuselage, relative to the wing
+bx(85,5,450,420+42.5,TY,0,fm);
+const eh=new THREE.Group();eh.position.set(505,TY,0);G.add(eh);bx(45,5,450,22.5,0,0,bl,eh);
+bx(14,16,2,8,-10.5,-50,new THREE.MeshStandardMaterial({color:C.ele}),eh);const eHorn=pt(eh,8,-18.5,-50);
+wedge(eh,0,0,-225,45,ELE*180/Math.PI,C.ele);
+{const s=new THREE.Shape();s.moveTo(370,0);s.lineTo(500,0);s.lineTo(500,180);s.lineTo(480,180);s.closePath();
+ const g=new THREE.ExtrudeGeometry(s,{depth:5,bevelEnabled:false});g.translate(0,TY+2.5,-2.5);G.add(new THREE.Mesh(g,fm));}
+const rh=new THREE.Group();rh.position.set(500,TY+2.5,0);G.add(rh);bx(50,180,5,25,90,0,bl,rh);
+bx(14,2,10,8,14,5,new THREE.MeshStandardMaterial({color:C.rud}),rh);const rHorn=pt(rh,8,14,10);
+wedge(rh,0,182,0,50,RUD*180/Math.PI,C.rud,[-Math.PI/2,0,0]);
+dim(G,[420,TY,240],[550,TY,240],'Stab chord 130 mm',[0,0,40]);
+dim(G,[560,TY,-225],[560,TY,225],'Stab span 450 mm',[50,0,0]);
+lbl('Elevator 450 × 45 mm · ±8 mm = ±10°',G,600,10,-300,'#ffe14d');
+dim(G,[515,TY+2.5,0],[515,TY+182.5,0],'Fin + rudder 180 mm tall',[40,0,0]);
+lbl('Rudder 180 × 50 mm · ±15 mm = ±17°',G,560,215,40,'#8fe3ff');
+// ---- servos in the fuselage + long pushrods
+bx(23,22,12,175,-53,-17,dk);bx(23,22,12,175,-53,17,dk);
+const eArm=new THREE.Group();eArm.position.set(169,-53,-17);G.add(eArm);bx(3,12,3,0,6,0,new THREE.MeshStandardMaterial({color:C.ele}),eArm);const eTip=pt(eArm,0,12,0);
+const rArm=new THREE.Group();rArm.position.set(169,-42,17);G.add(rArm);bx(3,3,24,0,0,0,new THREE.MeshStandardMaterial({color:C.rud}),rArm);
+const rTip=pt(rArm,0,0,12),nTip=pt(rArm,0,0,-12);
+rod(eTip,eHorn,C.ele);rod(rTip,rHorn,C.rud);
+// nose wheel steering
+const steer=new THREE.Group();steer.position.set(-110,-80,0);G.add(steer);
+{const s1=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,100,10),st);s1.position.y=-35;steer.add(s1);
+ const wl=new THREE.Mesh(new THREE.CylinderGeometry(25,25,10,32),Mm(0x1c1c20));wl.rotation.x=Math.PI/2;wl.position.y=-85;steer.add(wl);
+ bx(3,3,14,0,10,7,new THREE.MeshStandardMaterial({color:C.rud}),steer);}
+const sTip=pt(steer,0,10,12);rod(nTip,sTip,C.rud);
+wedge(steer,0,-112,0,40,15,C.rud,[-Math.PI/2,0,0]).rotation.z=Math.PI;
+G.updateMatrixWorld(true);
+const L=(a,b)=>Math.round(a.getWorldPosition(new THREE.Vector3()).distanceTo(b.getWorldPosition(new THREE.Vector3())));
+lbl(`Elevator pushrod ≈ ${L(eTip,eHorn)} mm, Ø1 mm · horn 16 mm, arm 12 mm`,G,330,-80,-120,'#ffe14d');
+lbl(`Rudder pushrod ≈ ${L(rTip,rHorn)} mm · horn 14 mm, arm 12 mm`,G,330,40,90,'#8fe3ff');
+lbl(`Nose-wheel pushrod ≈ ${L(nTip,sTip)} mm · steering ±15°`,G,-40,-150,90,'#8fe3ff');
+document.getElementById('mE').textContent=`≈ ${L(eTip,eHorn)}`;document.getElementById('mR').textContent=`≈ ${L(rTip,rHorn)}`;document.getElementById('mN').textContent=`≈ ${L(nTip,sTip)}`;
+G.position.set(-200,0,0);
+// view + animation
+const mfit=()=>{const w=mv.clientWidth,hh=mv.clientHeight;mr.setSize(w,hh,false);mc.aspect=w/hh;mc.updateProjectionMatrix();};
+const mhome=()=>{const R=640,vf=mc.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*mc.aspect),d=R/Math.tan(Math.min(vf,hf));
+ const dir=new THREE.Vector3(-0.55,0.7,0.62).normalize();mc.position.copy(dir.multiplyScalar(d));mctl.target.set(0,-20,0);mctl.update();};
+let mHomed=false;const mro=new ResizeObserver(()=>{mfit();if(!mHomed&&mv.clientWidth>0){mhome();mHomed=true;}});mro.observe(mv);mfit();
+document.getElementById('mReset').addEventListener('click',mhome);
+let sweep=true;const sb=document.getElementById('mSweep');sb.addEventListener('click',()=>{sweep=!sweep;sb.setAttribute('aria-pressed',sweep);});
+const Y=new THREE.Vector3(0,1,0),q1=new THREE.Vector3(),q2=new THREE.Vector3();let mt=0;
+const mloop=()=>{requestAnimationFrame(mloop);if(sweep&&!still)mt+=0.016;
+ const k=sweep?Math.sin(mt*1.2):0,a=AIL*k,e=ELE*Math.sin(mt*1.2+1)*(sweep?1:0),r=RUD*Math.sin(mt*0.9)*(sweep?1:0);
+ ailH.forEach(([h,s])=>h.rotation.z=-s*a);armA.rotation.y=-a*0.67;
+ eh.rotation.z=e;eArm.rotation.z=-e*1.3;rh.rotation.y=r;rArm.rotation.y=r*0.9;steer.rotation.y=-r*0.9;
+ G.updateMatrixWorld(true);
+ rods.forEach(o=>{G.worldToLocal(o.a.getWorldPosition(q1));G.worldToLocal(o.b.getWorldPosition(q2));o.m.position.copy(q1).add(q2).multiplyScalar(0.5);q2.sub(q1);o.m.scale.set(1,Math.max(q2.length(),0.01),1);o.m.quaternion.setFromUnitVectors(Y,q2.normalize());});
+ mctl.update();mr.render(ms,mc);};
+mloop();
+}
+
+}
+}
+</script>
+</body>
+</html>
