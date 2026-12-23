@@ -2709,3 +2709,7 @@ body { font-size: 16px; line-height: 1.75; }
 .fw3d-frame a{align-self:flex-end;margin:10px 18px 14px;color:var(--accent-primary);font-weight:600;text-decoration:none}
 @media (max-width:767px){.fw3d-choices{grid-template-columns:minmax(0,1fr)}.fw3d-frame iframe{height:72vh}}
 @media (prefers-reduced-motion:reduce){.fw3d-choices button{transition:none}}
+
+/* job titles */
+.job-titles{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.job-titles span{padding:8px 16px;border:1px solid var(--accent-primary,#28e98c);border-radius:30px;font-size:15px}
